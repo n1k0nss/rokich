@@ -2,7 +2,8 @@ import Joi from 'joi';
 import {
     TERMINAL_VALUES,
     INSTRUMENTAL_VALUES,
-    SCHWARTZ_QUESTIONS
+    STRESS_SCALE_QUESTIONS,
+    VITALITY_SCALE_QUESTIONS
 } from './constants.js';
 
 import {ANKETA_FIELDS_CONFIG} from './configs.js';
@@ -14,7 +15,13 @@ const validateSchema = (schema, data) => {
     if (!error) return {};
 
     const formattedErrors = error.details.reduce((acc, detail) => {
-        const field = detail.path.join('_') || 'general';
+        let field;
+        if (detail.path.length > 1 && typeof detail.path[1] === 'number') {
+            field = detail.path[0];
+        } else {
+            field = detail.path.join('_') || 'general';
+        }
+
         if (!acc[field]) acc[field] = [];
 
         const message = detail.message.replace(/['"]/g, '').replace(' value', '');
@@ -74,14 +81,26 @@ const rokichSchema = Joi.object({
         }),
 });
 
-const schwartzAnswer = Joi.number().integer().valid(1, 2, 3, 4, 5, 6).required().messages({
-    'number.base': 'Відповідь має бути числом (1-6).',
-    'any.only': 'Відповідь має бути в діапазоні від 1 до 6.'
+const stressScaleAnswer = Joi.number().integer().valid(0, 1, 2, 3, 4).required().messages({
+    'number.base': 'Відповідь має бути числом (0-4).',
+    'any.only': 'Відповідь має бути в діапазоні від 0 до 4.'
 });
 
-const schwartzSchema = Joi.object(
-    SCHWARTZ_QUESTIONS.reduce((acc, qKey) => {
-        acc[qKey] = schwartzAnswer.messages({'any.required': `Відповідь на питання ${qKey.replace('Q', '')} обов'язкова.`});
+const stressScaleSchema = Joi.object(
+    STRESS_SCALE_QUESTIONS.reduce((acc, qKey) => {
+        acc[qKey] = stressScaleAnswer.messages({'any.required': `Відповідь на питання ${qKey.replace('Q', '')} обов'язкова.`});
+        return acc;
+    }, {})
+);
+
+const vitalityScaleAnswer = Joi.number().integer().valid(0, 1, 2, 3, 4).required().messages({
+    'number.base': 'Відповідь має бути числом (0-4).',
+    'any.only': 'Відповідь має бути в діапазоні від 0 до 4.'
+});
+
+const vitalityScaleSchema = Joi.object(
+    VITALITY_SCALE_QUESTIONS.reduce((acc, qKey) => {
+        acc[qKey] = vitalityScaleAnswer.messages({'any.required': `Відповідь на питання ${qKey.replace('Q', '')} обов'язкова.`});
         return acc;
     }, {})
 );
@@ -91,7 +110,7 @@ export const validateAnketa = (body) => validateSchema(anketaSchema, body);
 
 export const validateRokich = (body) => validateSchema(rokichSchema, body);
 
-export const validateSchwartz = (body) => validateSchema(schwartzSchema, body);
+export const validateStressScale = (body) => validateSchema(stressScaleSchema, body);
 
 export const validateBody = (body) =>
-    validateSchema(anketaSchema.concat(rokichSchema).concat(schwartzSchema), body);
+    validateSchema(anketaSchema.concat(rokichSchema).concat(stressScaleSchema).concat(vitalityScaleSchema), body);

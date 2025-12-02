@@ -9,7 +9,16 @@ import path from 'path';
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'url';
 
-import {SCHWARTZ_QUESTIONS} from './utils/constants.js';
+import {
+    STRESS_SCALE_QUESTIONS,
+    VITALITY_SCALE_QUESTIONS,
+    GENDERS,
+    INFLUENCE_EVENTS_OPTIONS,
+    MAIN_SKILL_OPTIONS,
+    PLAN_CHANGE_OPTIONS,
+    STRATEGY_OPTIONS,
+    SUPPORT_RESOURCE_OPTIONS,
+} from './utils/constants.js';
 import {AGGREGATE_FIELDS_CONFIG} from './utils/configs.js';
 
 import {aggregateData} from './utils/statistics.js';
@@ -17,7 +26,7 @@ import {aggregateData} from './utils/statistics.js';
 import {
     validateAnketa,
     validateRokich,
-    validateSchwartz,
+    validateStressScale,
     validateBody
 } from './utils/validators.js';
 
@@ -77,6 +86,32 @@ async function getSheets() {
     return sheetsClient;
 }
 
+const getLabel = (value, optionsMap) => {
+    if (value === null || value === undefined || value === '') return '';
+
+    // Для числових шкал (використовуємо об'єкт-мапу SCORE_SCALE_MAP_1_5)
+    if (optionsMap && !Array.isArray(optionsMap)) {
+        const key = String(value);
+        return optionsMap[key] || `Значення ${value} (без відповідності)`;
+    }
+
+    // Для одиночних виборів (використовуємо масив {value, label})
+    if (!Array.isArray(value)) {
+        const option = optionsMap.find(opt => opt.value === value);
+        return option ? option.label : `Невідомий ключ: ${value}`;
+    }
+
+    // Для множинних виборів (масив значень)
+    if (Array.isArray(value)) {
+        return value.map(val => {
+            const option = optionsMap.find(opt => opt.value === val);
+            return option ? option.label : val;
+        }).join(', ');
+    }
+
+    return String(value);
+};
+
 
 app.post('/api/results', async (req, res) => {
     try {
@@ -89,8 +124,8 @@ app.post('/api/results', async (req, res) => {
             errs = validateAnketa(body);
         } else if (action === 'validate_rokich') {
             errs = validateRokich(body);
-        } else if (action === 'validate_schwartz') {
-            errs = validateSchwartz(body);
+        } else if (action === 'validate_stress_scale') {
+            errs = validateStressScale(body);
         } else if (action === 'submit_full_results') {
             errs = validateBody(body);
         } else {
@@ -110,15 +145,36 @@ app.post('/api/results', async (req, res) => {
 
             const rowData = {
                 Timestamp: new Date().toLocaleString('uk-UA', { timeZone: 'Europe/Kiev' }),
-                Name: body.name,
-                Age: body.age,
-                Gender: body.gender,
-                Profession: body.profession,
-                Hobbies: Array.isArray(body.hobbies) ? body.hobbies.join(', ') : '',
+                age: body.age,
+                // Анкета: Перетворення на лейбл
+                gender: getLabel(body.gender, GENDERS),
+                // Анкета: Перетворення на лейбл (множинний вибір)
+                influence_events: getLabel(body.influence_events, INFLUENCE_EVENTS_OPTIONS),
+                // Анкета: Перетворення на лейбл (Шкала 1-5)
+                value_review_scale: body.value_review_scale,
+                // Анкета: Перетворення на лейбл
+                main_skill: getLabel(body.main_skill, MAIN_SKILL_OPTIONS),
+                // Анкета: Перетворення на лейбл (Шкала 1-5)
+                communication_scale: body.communication_scale,
+                // Анкета: Перетворення на лейбл
+                plan_change: getLabel(body.plan_change, PLAN_CHANGE_OPTIONS),
+                // Анкета: Перетворення на лейбл
+                strategy: getLabel(body.strategy, STRATEGY_OPTIONS),
+                // Анкета: Перетворення на лейбл
+                support_resource: getLabel(body.support_resource, SUPPORT_RESOURCE_OPTIONS),
+                // Анкета: Перетворення на лейбл (Шкала 1-5)
+                control_scale: body.control_scale,
+
+                // Тест Рокича: залишається як є (ранжовані назви цінностей)
                 TerminalRanks: Array.isArray(body.terminal) ? body.terminal.map((v, i) => `${i + 1}. ${v}`).join('; ') : '',
                 InstrumentalRanks: Array.isArray(body.instrumental) ? body.instrumental.map((v, i) => `${i + 1}. ${v}`).join('; ') : '',
 
-                ...SCHWARTZ_QUESTIONS.reduce((acc, qKey) => {
+                ...STRESS_SCALE_QUESTIONS.reduce((acc, qKey) => {
+                    acc[qKey] = body[qKey] || '';
+                    return acc;
+                }, {}),
+
+                ...VITALITY_SCALE_QUESTIONS.reduce((acc, qKey) => {
                     acc[qKey] = body[qKey] || '';
                     return acc;
                 }, {}),
@@ -128,7 +184,11 @@ app.post('/api/results', async (req, res) => {
                 let backupData = [];
                 try {
                     const fileContent = await fs.readFile(BACKUP_FILE, 'utf-8');
-                    backupData = JSON.parse(fileContent);
+                    if (fileContent.trim().length > 0) {
+                        backupData = JSON.parse(fileContent);
+                    } else {
+                        backupData = [];
+                    }
                 } catch (readErr) {
                     if (readErr.code !== 'ENOENT') {
                         console.error("Помилка читання файлу бекапу:", readErr);
@@ -205,7 +265,7 @@ app.get('/api/statistics-data', async (req, res) => {
             return res.json({});
         }
 
-        const stats = aggregateData(allResults, SCHWARTZ_QUESTIONS, AGGREGATE_FIELDS_CONFIG);
+        const stats = aggregateData(allResults, STRESS_SCALE_QUESTIONS, VITALITY_SCALE_QUESTIONS, AGGREGATE_FIELDS_CONFIG);
 
         res.json(stats);
 
