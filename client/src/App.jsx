@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import AnketaForm from "./components/AnketaForm";
 import SortableList from "./components/SortableList";
-import SchwartzForm from "./components/SchwartzForm";
+import StressScaleForm from "./components/StressScaleForm";
 import StatisticsPage from "./components/StatisticsPage";
 import { useFormState } from "./hooks/useFormState";
 import { submitResults } from "./utils/api.js";
+import VitalityScaleForm from "./components/VitalityScaleForm.jsx";
 
 /**
  * Компонент верхнього колонтитула (Header) для навігації
@@ -55,7 +56,7 @@ export default function App() {
     const {
         data,
         setAnketaField,
-        setTerminal, setInstrumental, setSchwartz,
+        setTerminal, setInstrumental, setStressScale, setVitalityScale,
         step, setStep,
         status, setStatus, submitted, setSubmitted,
         getErrors, setValidationErrors, scrollToFirstError,
@@ -76,6 +77,8 @@ export default function App() {
         } else if (step === 2) {
             action = 'validate_rokich';
         } else if (step === 3) {
+            action = 'validate_stress_scale';
+        } else if (step === 4) {
             action = 'submit_full_results';
         }
 
@@ -88,7 +91,7 @@ export default function App() {
             // Використовуємо уніфікований payload
             await submitResults(payload, action);
 
-            if (step < 3) {
+            if (step < 4) {
                 setStep(step + 1);
                 setStatus("idle");
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -155,9 +158,22 @@ export default function App() {
             case 3:
                 return (
                     <div>
-                        <SchwartzForm
-                            schwartz={data.schwartz}
-                            setSchwartz={setSchwartz}
+                        <StressScaleForm
+                            stressScale={data.stressScale}
+                            setStressScale={setStressScale}
+                            submitted={submitted}
+                            getErrors={getErrors}
+                            setValidationErrors={setValidationErrors}
+                            firstErrorField={firstErrorField}
+                        />
+                    </div>
+                );
+            case 4:
+                return (
+                    <div>
+                        <VitalityScaleForm
+                            vitalityScale={data.vitalityScale}
+                            setVitalityScale={setVitalityScale}
                             submitted={submitted}
                             getErrors={getErrors}
                             setValidationErrors={setValidationErrors}
@@ -192,9 +208,9 @@ export default function App() {
                             Методика «Ціннісні орієнтації»
                         </h1>
 
-                        {step <= 3 && (
+                        {step <= 4 && (
                             <div className="mb-8 text-center text-xl font-semibold text-blue-600">
-                                Крок {step} з 3
+                                Крок {step} з 4
                             </div>
                         )}
 
@@ -205,7 +221,7 @@ export default function App() {
                             {/* --- Кнопки Навігації --- */}
                             <div className="flex justify-between pt-4">
                                 {/* ... (Кнопка "Назад" залишається незмінною) ... */}
-                                {step > 1 && step <= 3 && !submitted && (
+                                {step > 1 && step <= 4 && !submitted && (
                                     <button
                                         type="button"
                                         onClick={() => {
@@ -220,7 +236,7 @@ export default function App() {
                                     </button>
                                 )}
 
-                                {(step >= 1 && step <= 3 && !submitted) && (
+                                {(step >= 1 && step <= 4 && !submitted) && (
                                     <button
                                         type="submit"
                                         disabled={status === "sending"}
@@ -228,12 +244,12 @@ export default function App() {
                                             ${status === "sending"
                                             ? "bg-gray-400 cursor-not-allowed"
                                             : "bg-blue-600 hover:bg-blue-700 active:bg-blue-800 focus:ring-4 focus:ring-blue-300"
-                                        } ${step === 2 || step === 1 ? 'ml-auto' : ''}` // Видалено зайвий повтор
+                                        } ${step === 1 ? 'ml-auto' : ''}` // Видалено зайвий повтор
                                         }
                                     >
                                         {status === "sending"
                                             ? "Перевірка..."
-                                            : step === 3
+                                            : step === 4
                                                 ? "Надіслати результати"
                                                 : "Далі →"
                                         }

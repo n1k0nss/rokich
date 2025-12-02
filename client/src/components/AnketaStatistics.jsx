@@ -3,6 +3,7 @@ import React, { useMemo } from 'react';
 import { PieChartComponent } from './statistics/PieChartComponent';
 import { BarChartComponent } from './statistics/BarChartComponent';
 import { COLORS } from '../utils/chartHelpers.jsx';
+import { FIELD_TITLES } from '../utils/values.js';
 
 /**
  * Універсальний компонент для відображення статистики анкети (демографії).
@@ -50,14 +51,7 @@ export const AnketaStatistics = ({ demographics, fieldKeys, barChartKeys = [] })
                 let chartData = [];
                 let title = distributionKey;
 
-                // Визначаємо заголовок (якщо ключ Gender, то Розподіл за статтю)
-                if (distributionKey.toLowerCase() === 'gender') {
-                    title = 'Розподіл за статтю';
-                } else if (distributionKey.toLowerCase() === 'age') {
-                    title = 'Розподіл за віковими групами';
-                } else {
-                    title = `Розподіл за ${distributionKey.toLowerCase()}`;
-                }
+                title = FIELD_TITLES[distributionKey] || `Розподіл за ${distributionKey}`;
 
 
                 // 1. Форматування даних

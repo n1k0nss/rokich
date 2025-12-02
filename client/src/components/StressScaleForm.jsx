@@ -1,21 +1,20 @@
 import React, { useEffect, useRef } from 'react';
-import { schwartzQuestionsText } from '../utils/values.js';
+import { stressScaleQuestionsText } from '../utils/values.js';
 
-const SCORES = [1, 2, 3, 4, 5, 6];
+const SCORES = [0, 1, 2, 3, 4];
 
 // ТЕКСТОВІ ПОЗНАЧКИ
 const SCORE_LABELS = {
-    1: 'Зовсім не така, як я',
-    2: 'Не така, як я',
-    3: 'Трішки така, як я',
-    4: 'Майже така, як я',
-    5: 'Така ж, як я',
-    6: 'Дуже подібна',
+    0: 'Ніколи',
+    1: 'Майже ніколи',
+    2: 'Іноді',
+    3: 'Досить часто',
+    4: 'Часто'
 };
 
-export default function SchwartzForm({
-                                         schwartz,
-                                         setSchwartz,
+export default function StressScaleForm({
+                                         stressScale,
+                                         setStressScale,
                                          submitted,
                                          getErrors,
                                          setValidationErrors,
@@ -24,7 +23,7 @@ export default function SchwartzForm({
 
     const qRefs = useRef({});
 
-    schwartzQuestionsText.forEach((_, index) => {
+    stressScaleQuestionsText.forEach((_, index) => {
         const qKey = `Q${index + 1}`;
         qRefs.current[qKey] = qRefs.current[qKey] || React.createRef();
     });
@@ -42,7 +41,7 @@ export default function SchwartzForm({
     }, [firstErrorField]);
 
     const handleScoreChange = (qKey, score) => {
-        setSchwartz(prev => ({
+        setStressScale(prev => ({
             ...prev,
             [qKey]: String(score)
         }));
@@ -52,12 +51,12 @@ export default function SchwartzForm({
     return (
         <div className="space-y-6">
             <h2 className="text-2xl font-bold text-center text-gray-800 mb-6">
-                Крок 3: Методика Шварца (40 питань)
+                Крок 3: Шкала Сприйнятого Стресу (10 питань)
             </h2>
 
             {/* НОВА ЛЕГЕНДА: Grid перемикається на 1 колонку на мобільному */}
             <div className="text-md text-gray-700 text-center mb-6 p-4 border border-blue-200 bg-blue-50 rounded-lg">
-                <p className="font-bold mb-3">Оцініть, наскільки ви подібні до опису цінності:</p>
+                <p className="font-bold mb-3">Питання цього опитувальника стосуються Ваших почуттів і думок протягом останнього місяця. У кожному випадку вкажіть, як часто Ви відчували себе певним чином, вибравши один із наведених варіантів відповіді.</p>
                 <div className={`grid gap-2 text-left text-sm ${
                     /* ВИПРАВЛЕННЯ: на мобілі в 1 колонку, на md (таблет) і вище в 2 */
                     'grid-cols-1 md:grid-cols-2'
@@ -70,10 +69,10 @@ export default function SchwartzForm({
                 </div>
             </div>
 
-            {schwartzQuestionsText.map((qText, index) => {
+            {stressScaleQuestionsText.map((qText, index) => {
                 const qKey = `Q${index + 1}`;
                 const errors = getErrors(qKey);
-                const currentScore = Number(schwartz[qKey]);
+                const currentScore = Number(stressScale[qKey]);
 
                 return (
                     <div
@@ -89,8 +88,8 @@ export default function SchwartzForm({
 
                         {/* Підказка над кнопками: зменшуємо шрифт */}
                         <div className="flex justify-between items-center font-medium text-gray-500 mb-2 text-xs sm:text-sm">
-                            <span>{SCORE_LABELS[1]}</span>
-                            <span>{SCORE_LABELS[6]}</span>
+                            <span>{SCORE_LABELS[0]}</span>
+                            <span>{SCORE_LABELS[4]}</span>
                         </div>
 
                         <div className="flex justify-evenly items-center gap-2">

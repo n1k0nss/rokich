@@ -7,8 +7,19 @@ const initialInstrumental = instrumentalValues.map((v, id) => ({ id: `i-${id}`, 
 
 // --- КОНФІГУРАЦІЯ ПОЛІВ АНКЕТИ (СПРОЩЕНО) ---
 const SIMPLE_ANKETA_FIELDS = [
-    'name', 'age', 'gender', 'profession' // Залишаємо лише основні
-    // Сюди додаватимуться ваші нові прості поля (city, education, etc.)
+    'age',
+    'gender',
+    'value_review_scale',
+    'main_skill',
+    'communication_scale',
+    'plan_change',
+    'strategy',
+    'support_resource',
+    'control_scale',
+];
+
+const ARRAY_ANKETA_FIELDS = [
+    'influence_events',
 ];
 
 // --- УНІВЕРСАЛЬНИЙ ХУК ---
@@ -25,14 +36,17 @@ export function useFormState() {
     // --- Стан даних ---
 
     // 1. Уніфікований об'єкт для простих полів
-    const [anketaData, setAnketaData] = useState(() =>
-        SIMPLE_ANKETA_FIELDS.reduce((acc, field) => ({ ...acc, [field]: '' }), {})
-    );
+    const [anketaData, setAnketaData] = useState(() => {
+        const simpleInit = SIMPLE_ANKETA_FIELDS.reduce((acc, field) => ({ ...acc, [field]: '' }), {});
+        const arrayInit = ARRAY_ANKETA_FIELDS.reduce((acc, field) => ({ ...acc, [field]: [] }), {});
+        return { ...simpleInit, ...arrayInit };
+    });
 
-    // 2. Тестові дані (Рокіч, Шварц)
+    // 2. Тестові дані (Рокіч, Стрес)
     const [terminal, setTerminal] = useState(initialTerminal);
     const [instrumental, setInstrumental] = useState(initialInstrumental);
-    const [schwartz, setSchwartz] = useState({});
+    const [stressScale, setStressScale] = useState({});
+    const [vitalityScale, setVitalityScale] = useState({});
 
     // --- Dynamic Ref Management ---
 
@@ -72,12 +86,13 @@ export function useFormState() {
 
 
     const scrollToFirstError = useCallback((errors) => {
+        const ALL_FIELDS = [...SIMPLE_ANKETA_FIELDS, ...ARRAY_ANKETA_FIELDS];
         const firstErrorFieldKey = Object.keys(errors).find(key => errors[key] && errors[key].length > 0);
 
         if (firstErrorFieldKey) {
             let targetElement = null;
 
-            if (SIMPLE_ANKETA_FIELDS.includes(firstErrorFieldKey)) {
+            if (ALL_FIELDS.includes(firstErrorFieldKey)) {
                 targetElement = fieldRefs.current[firstErrorFieldKey];
             } else if (firstErrorFieldKey.startsWith('terminal') || firstErrorFieldKey.startsWith('instrumental')) {
                 targetElement = mainSectionRefs.current[firstErrorFieldKey.split('_')[0]].current;
@@ -98,9 +113,9 @@ export function useFormState() {
     return {
         step, setStep, status, setStatus, submitted, setSubmitted,
         firstErrorField,
-        data: { ...anketaData, terminal, instrumental, schwartz },
+        data: { ...anketaData, terminal, instrumental, stressScale, vitalityScale },
         setAnketaField,
-        setTerminal, setInstrumental, setSchwartz,
+        setTerminal, setInstrumental, setStressScale, setVitalityScale,
 
         getErrors,
         setValidationErrors: setValidationErrorsAndFirstError,
@@ -112,7 +127,7 @@ export function useFormState() {
             ...anketaData,
             terminal: terminal.map((v) => v.name),
             instrumental: instrumental.map((v) => v.name),
-            ...schwartz,
+            ...stressScale, ...vitalityScale,
         }),
     };
 }

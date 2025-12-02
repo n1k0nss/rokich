@@ -24,12 +24,11 @@ export const TextInput = ({
     const inputClasses = getInputClasses(errors);
 
     return (
-        <div className="mb-6">
+        <div className="mb-6" ref={inputRef}>
             <label htmlFor={id} className="block font-medium text-gray-700 mb-2">{label}</label>
             <input
                 id={id}
                 type={type}
-                ref={inputRef}
                 value={value}
                 onChange={onChange}
                 disabled={submitted}
