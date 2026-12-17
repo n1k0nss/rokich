@@ -1,11 +1,11 @@
 import { useState, useRef, useCallback } from 'react';
 import { terminalValues, instrumentalValues } from '../utils/values.js';
 
-// Ініціалізація списків Рокіча (залишається)
+// Ініціалізація списків Рокіча
 const initialTerminal = terminalValues.map((v, id) => ({ id: `t-${id}`, name: v }));
 const initialInstrumental = instrumentalValues.map((v, id) => ({ id: `i-${id}`, name: v }));
 
-// --- КОНФІГУРАЦІЯ ПОЛІВ АНКЕТИ (СПРОЩЕНО) ---
+// --- КОНФІГУРАЦІЯ ПОЛІВ АНКЕТИ ---
 const SIMPLE_ANKETA_FIELDS = [
     'age',
     'gender',
@@ -65,7 +65,7 @@ export function useFormState() {
         fieldRefs.current[fieldKey] = element;
     }, []);
 
-    // Функція-сеттер для уніфікованого стану (єдина функція для всіх простих полів)
+    // Один сетер для всіх простих полів анкети
     const setAnketaField = useCallback((field, value) => {
         setAnketaData(prev => ({ ...prev, [field]: value }));
         setValidationErrors(prev => ({ ...prev, [field]: null }));

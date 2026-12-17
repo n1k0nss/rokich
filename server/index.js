@@ -165,7 +165,7 @@ app.post('/api/results', async (req, res) => {
                 // Анкета: Перетворення на лейбл (Шкала 1-5)
                 control_scale: body.control_scale,
 
-                // Тест Рокича: залишається як є (ранжовані назви цінностей)
+                // Тест Рокича: ранжовані назви цінностей
                 TerminalRanks: Array.isArray(body.terminal) ? body.terminal.map((v, i) => `${i + 1}. ${v}`).join('; ') : '',
                 InstrumentalRanks: Array.isArray(body.instrumental) ? body.instrumental.map((v, i) => `${i + 1}. ${v}`).join('; ') : '',
 

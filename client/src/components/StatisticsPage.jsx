@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 
-// Припускається, що ці імпорти є коректними
 import {
     stressScaleQuestionsText,
     terminalValues,
@@ -9,13 +8,11 @@ import {
 } from '../utils/values.js';
 import { fetchStatistics, validateStatsKey } from '../utils/api.js';
 
-// Імпорти уніфікованих компонентів
 import { AnketaStatistics } from './AnketaStatistics';
 import { RokichRankTable } from './RokichRankTable';
 import { PieChartComponent } from './statistics/PieChartComponent';
 
 // Імпорт спільних констант
-// Припускається, що VITALITY_SCORE_LABELS також імпортуються звідси
 import { COLORS, STRESS_SCORE_LABELS, VITALITY_SCORE_LABELS } from '../utils/chartHelpers.jsx';
 
 // --- ОСНОВНИЙ КОМПОНЕНТ СТОРІНКИ ---
@@ -50,7 +47,7 @@ export default function StatisticsPage({ setView }) {
     }, []);
 
 
-    // --- ЛОГІКА ДОСТУПУ (Залишається без змін) ---
+    // --- ЛОГІКА ДОСТУПУ ---
 
     const loadStats = useCallback(async () => {
         setLoading(true);
@@ -87,7 +84,7 @@ export default function StatisticsPage({ setView }) {
     };
 
 
-    // --- РЕНДЕРИНГ ФОРМИ / СТАТУСІВ (Залишається без змін, окрім перевірок) ---
+    // --- ФОРМА ВВЕДЕННЯ ПАРОЛЯ ---
     if (!hasAccess) {
         return (
             <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">
@@ -166,7 +163,7 @@ export default function StatisticsPage({ setView }) {
         key => key !== 'total_users' &&
             key !== 'average_completion_time' &&
             key !== 'average_stress_score' &&
-            key !== 'average_vitality_score' && // Додано фільтр для VS-10
+            key !== 'average_vitality_score' &&
             demographics[key] &&
             Object.keys(demographics[key]).length > 0
     );

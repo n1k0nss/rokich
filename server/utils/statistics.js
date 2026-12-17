@@ -22,8 +22,7 @@ const PSS_LEVELS = {
 // Масив ключів питань VS-10 (1-based, від Q11 до Q20)
 const VS_QUESTIONS = Array.from({ length: 10 }, (_, i) => `Q${i + 11}`);
 
-// Припущення: немає зворотних пунктів. Якщо є, додати, наприклад:
-// const VS_REVERSED_SCORES = ['Q15', 'Q17'];
+// У шкалі VS-10 зворотних пунктів немає. Якщо з'являться, додати сюди ключі, напр. ['Q15', 'Q17'].
 const VS_REVERSED_SCORES = [];
 
 // Рівні життєвої сили (приклади меж)
@@ -57,9 +56,9 @@ export function aggregateData(results, STRESS_SCALE_QUESTIONS, VITALITY_SCALE_QU
             stress_scale_distributions: {},
             stress_score_frequency: {},
             stress_level_distribution: {},
-            vitality_scale_distributions: {}, // Додано
-            vitality_score_frequency: {},      // Додано
-            vitality_level_distribution: {},   // Додано
+            vitality_scale_distributions: {},
+            vitality_score_frequency: {},
+            vitality_level_distribution: {},
         };
     }
 

@@ -11,11 +11,9 @@ import VitalityScaleForm from "./components/VitalityScaleForm.jsx";
  * Компонент верхнього колонтитула (Header) для навігації
  */
 const AppHeader = ({ view, setView }) => {
-    // ... (Код AppHeader залишається незмінним)
     const title = view === 'test'
         ? '📝 Опитувальник Цінностей'
         : '📊 Зведена Статистика';
-    // ... (інший код AppHeader)
     const buttonContent = view === 'test' ? (
         <>
             📊 Перейти до Статистики
@@ -70,7 +68,7 @@ export default function App() {
         e.preventDefault();
 
         let action;
-        let payload = getPayload(); // Отримуємо уніфікований payload
+        let payload = getPayload();
 
         if (step === 1) {
             action = 'validate_anketa';
@@ -88,7 +86,6 @@ export default function App() {
         setValidationErrors({}); // Очищаємо помилки перед відправкою
 
         try {
-            // Використовуємо уніфікований payload
             await submitResults(payload, action);
 
             if (step < 4) {
@@ -106,7 +103,7 @@ export default function App() {
 
             if (err.validationErrors) {
                 setValidationErrors(err.validationErrors);
-                // 2. Скролимо до першого поля, використовуючи функцію з хука
+                // Скролимо до першого поля з помилкою
                 scrollToFirstError(err.validationErrors);
 
             } else {
@@ -203,7 +200,6 @@ export default function App() {
                 {view === 'test' ? (
                     // РЕЖИМ ТЕСТУВАННЯ
                     <div className="bg-white shadow-xl rounded-2xl p-8 md:p-10 border border-gray-200">
-                        {/* ... (Індикатор кроків та заголовок) ... */}
                         <h1 className="text-3xl font-extrabold text-center mb-6 text-gray-800">
                             Методика «Ціннісні орієнтації»
                         </h1>
@@ -220,7 +216,6 @@ export default function App() {
 
                             {/* --- Кнопки Навігації --- */}
                             <div className="flex justify-between pt-4">
-                                {/* ... (Кнопка "Назад" залишається незмінною) ... */}
                                 {step > 1 && step <= 4 && !submitted && (
                                     <button
                                         type="button"
@@ -244,7 +239,7 @@ export default function App() {
                                             ${status === "sending"
                                             ? "bg-gray-400 cursor-not-allowed"
                                             : "bg-blue-600 hover:bg-blue-700 active:bg-blue-800 focus:ring-4 focus:ring-blue-300"
-                                        } ${step === 1 ? 'ml-auto' : ''}` // Видалено зайвий повтор
+                                        } ${step === 1 ? 'ml-auto' : ''}`
                                         }
                                     >
                                         {status === "sending"

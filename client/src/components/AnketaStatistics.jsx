@@ -63,7 +63,7 @@ export const AnketaStatistics = ({ demographics, fieldKeys, barChartKeys = [] })
 
                 if (chartData.length === 0) return null;
 
-                // 2. Вибір компонента: Bar, якщо порядковий номер у масиві, інакше Pie
+                // Вибір компонента: Bar, якщо порядковий номер у масиві, інакше Pie
                 const isBarChart = barKeysSet.has(questionNumber);
 
                 const ComponentToRender = isBarChart ? BarChartComponent : PieChartComponent;

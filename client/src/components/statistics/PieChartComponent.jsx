@@ -10,7 +10,6 @@ export const PieChartComponent = ({ title, data, questionNumber = '' }) => {
     const onPieLeave = useCallback(() => setActiveIndex(-1), []);
 
     if (!data || data.length === 0) {
-        // ... (рендеринг "Немає даних")
         return (
             <div className="bg-white p-4 rounded-lg shadow-md border border-gray-100 flex flex-col items-center justify-center h-full min-h-[350px]">
                 <h3 className="text-xl font-bold text-gray-800 mb-3 text-center">{title}</h3>
@@ -57,7 +56,6 @@ export const PieChartComponent = ({ title, data, questionNumber = '' }) => {
                 {questionNumber ? `${questionNumber}. ` : ''}
                 {title}
             </h3>
-            {/* ... (Логіка відображення діаграми та легенди) */}
             <div className="flex flex-col md:flex-row items-start gap-6">
                 <div className="w-full md:w-1/2">
                     <CustomLegendWithCount {...legendProps} />

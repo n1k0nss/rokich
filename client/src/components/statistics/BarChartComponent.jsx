@@ -5,7 +5,6 @@ import { COLORS, CustomStatTooltip } from '../../utils/chartHelpers.jsx';
 
 export const BarChartComponent = ({ title, data, dataKey = 'value', nameKey = 'name', barColor = COLORS[0], questionNumber = '' }) => {
     if (!data || data.length === 0) {
-        // ... (рендеринг "Немає даних")
         return (
             <div className="bg-white p-4 rounded-lg shadow-md border border-gray-100 flex items-center justify-center min-h-[300px]">
                 <h3 className="text-lg font-bold text-gray-800 mb-3 text-center border-b pb-2">{title}</h3>
